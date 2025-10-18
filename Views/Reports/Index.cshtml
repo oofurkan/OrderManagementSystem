@@ -1,0 +1,112 @@
+@{
+    ViewData["Title"] = "Raporlar";
+}
+
+<h2>Raporlar ve Sorgular</h2>
+
+<div class="row mt-4">
+    <!-- 1. Belirli ürünü alan müşteriler -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">1. Ürüne Göre Müşteriler</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Belirli bir ürünü satın alan müşterilerin listesini görüntüleyin.</p>
+                <form asp-action="CustomersByProduct" method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Ürün Seçin</label>
+                        <select name="stockId" class="form-select" required>
+                            <option value="">Ürün Seçiniz</option>
+                            @foreach (var stock in ViewBag.Stocks as IEnumerable<OrderManagementSystem.Models.Stock>)
+                            {
+                                <option value="@stock.StockId">@stock.StockName (@stock.Barcode)</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Raporu Görüntüle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Miktarı 1'den fazla siparişler -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">2. Toplu Siparişler</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Ürün miktarı 1'den fazla olan siparişleri listeleyin.</p>
+                <a asp-action="OrdersWithMultipleQuantity" class="btn btn-success">Raporu Görüntüle</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Fatura ve teslimat adresi farklı müşteriler -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">3. Farklı Adreslere Gönderim</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Fatura ve teslimat adresi farklı olan müşterileri görüntüleyin.</p>
+                <a asp-action="CustomersDifferentAddresses" class="btn btn-warning">Raporu Görüntüle</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Müşteri adına göre siparişler -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">4. Müşteriye Göre Siparişler</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Belirli bir müşterinin tüm siparişlerini görüntüleyin.</p>
+                <form asp-action="OrdersByCustomerName" method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Müşteri Adı</label>
+                        <input type="text" name="customerName" class="form-control" placeholder="Örn: TLS, Müşteri 1" required />
+                        <small class="text-muted">Müşteri adını veya adın bir kısmını girin</small>
+                    </div>
+                    <button type="submit" class="btn btn-info">Raporu Görüntüle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Şehre göre sipariş sayısı -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">5. Şehre Göre Siparişler</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Belirli bir şehre ait sipariş istatistiklerini görüntüleyin.</p>
+                <form asp-action="OrdersByCity" method="get">
+                    <div class="mb-3">
+                        <label class="form-label">Şehir Adı</label>
+                        <input type="text" name="city" class="form-control" placeholder="Örn: İstanbul" required />
+                        <small class="text-muted">Veya</small>
+                    </div>
+                    <button type="submit" class="btn btn-danger">Raporu Görüntüle</button>
+                </form>
+                <a asp-action="OrdersByCity" class="btn btn-outline-danger mt-2">Tüm Şehirleri Listele</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Genel İstatistikler -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Genel İstatistikler</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">Sistem genelindeki istatistikleri ve en çok satılanları görüntüleyin.</p>
+                <a asp-action="Statistics" class="btn btn-dark">İstatistikleri Görüntüle</a>
+            </div>
+        </div>
+    </div>
+</div>

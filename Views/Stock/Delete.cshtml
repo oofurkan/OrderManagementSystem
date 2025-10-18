@@ -1,0 +1,77 @@
+@model OrderManagementSystem.Models.Stock
+
+@{
+    ViewData["Title"] = "Ürün Sil";
+}
+
+<div class="alert alert-warning" role="alert">
+    <h4 class="alert-heading">Dikkat!</h4>
+    <p>Bu ürünü silmek üzeresiniz. Bu işlem ürünü pasif duruma getirecektir.</p>
+    @if ((bool)ViewBag.HasOrders)
+    {
+        <hr />
+        <p class="mb-0">
+            <strong>⚠️ Uyarı:</strong> Bu ürün için sipariş kayıtları bulunmaktadır. 
+            Ürün silindiğinde mevcut siparişler etkilenmez ancak yeni siparişlerde bu ürün görünmeyecektir.
+        </p>
+    }
+</div>
+
+<div class="card">
+    <div class="card-header bg-danger text-white">
+        <h3>Ürün Sil - Onay</h3>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">Ürün Adı:</dt>
+                    <dd class="col-sm-8"><strong>@Model.StockName</strong></dd>
+                    
+                    <dt class="col-sm-4">Barkod:</dt>
+                    <dd class="col-sm-8"><code>@Model.Barcode</code></dd>
+                    
+                    <dt class="col-sm-4">Birim:</dt>
+                    <dd class="col-sm-8">@Model.Unit</dd>
+                    
+                    <dt class="col-sm-4">Fiyat:</dt>
+                    <dd class="col-sm-8">@Model.Price.ToString("C")</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row">
+                    <dt class="col-sm-4">KDV:</dt>
+                    <dd class="col-sm-8">%@Model.Tax</dd>
+                    
+                    <dt class="col-sm-4">KDV Dahil:</dt>
+                    <dd class="col-sm-8"><strong>@((Model.Price * (1 + Model.Tax / 100)).ToString("C"))</strong></dd>
+                    
+                    <dt class="col-sm-4">Sipariş Sayısı:</dt>
+                    <dd class="col-sm-8">
+                        <span class="badge bg-info">@Model.OrderDetails.Count(od => od.IsActive)</span>
+                    </dd>
+                    
+                    <dt class="col-sm-4">Durum:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Pasif</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="mt-4">
+            <input type="hidden" asp-for="StockId" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Evet, Sil
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>

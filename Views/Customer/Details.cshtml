@@ -1,0 +1,141 @@
+@model OrderManagementSystem.Models.Customer
+
+@{
+    ViewData["Title"] = "Müşteri Detayı";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Müşteri Detayı</h2>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.CustomerId" class="btn btn-warning">Düzenle</a>
+        <a asp-action="Index" class="btn btn-secondary">Geri Dön</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Müşteri Bilgileri</h5>
+            </div>
+            <div class="card-body">
+                <dl class="row">
+                    <dt class="col-sm-4">Müşteri Adı:</dt>
+                    <dd class="col-sm-8">@Model.CustomerName</dd>
+                    
+                    <dt class="col-sm-4">E-posta:</dt>
+                    <dd class="col-sm-8">@Model.Email</dd>
+                    
+                    <dt class="col-sm-4">Telefon:</dt>
+                    <dd class="col-sm-8">@Model.Phone</dd>
+                    
+                    <dt class="col-sm-4">Durum:</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">Pasif</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Adres Bilgileri</h5>
+                <a asp-controller="CustomerAddress" asp-action="Create" asp-route-customerId="@Model.CustomerId" class="btn btn-sm btn-success">
+                    Yeni Adres Ekle
+                </a>
+            </div>
+            <div class="card-body">
+                @if (Model.Addresses.Any())
+                {
+                    @foreach (var address in Model.Addresses.Where(a => a.IsActive))
+                    {
+                        <div class="mb-3 p-3 border rounded">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="@(address.AddressType == "Invoice" ? "text-success" : "text-primary")">
+                                        @(address.AddressType == "Invoice" ? "Fatura Adresi" : "Teslimat Adresi")
+                                    </h6>
+                                    <p class="mb-1">
+                                        <strong>@address.Country</strong> - @address.City / @address.Town
+                                    </p>
+                                    <p class="mb-1">@address.Address</p>
+                                    <small class="text-muted">Posta Kodu: @address.PostalCode</small>
+                                </div>
+                                <div class="btn-group-vertical ms-2">
+                                    <a asp-controller="CustomerAddress" asp-action="Edit" asp-route-id="@address.AddressId" class="btn btn-sm btn-warning mb-1">
+                                        Düzenle
+                                    </a>
+                                    <a asp-controller="CustomerAddress" asp-action="Delete" asp-route-id="@address.AddressId" class="btn btn-sm btn-danger">
+                                        Sil
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Henüz adres bilgisi eklenmemiş.</p>
+                    <a asp-controller="CustomerAddress" asp-action="Create" asp-route-customerId="@Model.CustomerId" class="btn btn-primary">
+                        İlk Adresi Ekle
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Sipariş Geçmişi (@Model.Orders.Count sipariş)</h5>
+            </div>
+            <div class="card-body">
+                @if (Model.Orders.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Sipariş No</th>
+                                    <th>Sipariş Tarihi</th>
+                                    <th>Toplam Tutar</th>
+                                    <th>Kalem Sayısı</th>
+                                    <th>İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model.Orders.OrderByDescending(o => o.OrderDate))
+                                {
+                                    <tr>
+                                        <td>@order.OrderNo</td>
+                                        <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>@order.TotalPrice.ToString("C")</td>
+                                        <td>@order.OrderDetails.Count</td>
+                                        <td>
+                                            <a asp-controller="Order" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-sm btn-info">Detay</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Henüz sipariş bulunmuyor.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

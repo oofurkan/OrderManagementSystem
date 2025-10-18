@@ -1,0 +1,73 @@
+@model IEnumerable<OrderManagementSystem.Models.Customer>
+
+@{
+    ViewData["Title"] = "Farklı Adreslere Gönderim";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Fatura ve Teslimat Adresi Farklı Müşteriler</h2>
+    <a asp-action="Index" class="btn btn-secondary">Raporlara Dön</a>
+</div>
+
+<div class="alert alert-warning">
+    <h5>Toplam: <strong>@Model.Count()</strong> müşteri bulundu</h5>
+    <p class="mb-0">Bu müşteriler için fatura ve teslimat adresleri farklı lokasyonlardadır.</p>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row">
+        @foreach (var customer in Model)
+        {
+            var invoiceAddr = customer.Addresses.FirstOrDefault(a => a.AddressType == "Invoice" && a.IsActive);
+            var deliveryAddr = customer.Addresses.FirstOrDefault(a => a.AddressType == "Delivery" && a.IsActive);
+            
+            <div class="col-md-6 mb-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">@customer.CustomerName</h5>
+                        <small>@customer.Email | @customer.Phone</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="text-success">Fatura Adresi</h6>
+                                @if (invoiceAddr != null)
+                                {
+                                    <p class="mb-1"><strong>@invoiceAddr.City / @invoiceAddr.Town</strong></p>
+                                    <p class="mb-1 text-muted small">@invoiceAddr.Address</p>
+                                    <p class="mb-0 text-muted small">Posta Kodu: @invoiceAddr.PostalCode</p>
+                                }
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="text-primary">Teslimat Adresi</h6>
+                                @if (deliveryAddr != null)
+                                {
+                                    <p class="mb-1"><strong>@deliveryAddr.City / @deliveryAddr.Town</strong></p>
+                                    <p class="mb-1 text-muted small">@deliveryAddr.Address</p>
+                                    <p class="mb-0 text-muted small">Posta Kodu: @deliveryAddr.PostalCode</p>
+                                }
+                            </div>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted">
+                                    Toplam Sipariş: <strong>@customer.Orders.Count(o => o.IsActive)</strong>
+                                </small>
+                            </div>
+                            <a asp-controller="Customer" asp-action="Details" asp-route-id="@customer.CustomerId" class="btn btn-sm btn-info">Detay</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <h5>Sonuç Bulunamadı</h5>
+        <p>Fatura ve teslimat adresi farklı olan müşteri bulunmamaktadır.</p>
+    </div>
+}

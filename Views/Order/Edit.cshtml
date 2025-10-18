@@ -1,0 +1,164 @@
+@model OrderManagementSystem.Models.Order
+
+@{
+    ViewData["Title"] = "Sipariş Düzenle";
+}
+
+<h2>Sipariş Düzenle</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="OrderId" />
+    
+    <div class="row">
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="OrderNo" class="form-label">Sipariş No</label>
+                <input asp-for="OrderNo" class="form-control" readonly />
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="OrderDate" class="form-label">Sipariş Tarihi</label>
+                <input asp-for="OrderDate" class="form-control" type="datetime-local" />
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="TotalPrice" class="form-label">Toplam Tutar</label>
+                <input asp-for="TotalPrice" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="TotalPrice" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="CustomerId" class="form-label">Müşteri</label>
+                <select asp-for="CustomerId" class="form-select" id="customerSelect">
+                    <option value="">Müşteri Seçin</option>
+                    @foreach (var customer in ViewBag.Customers as IEnumerable<OrderManagementSystem.Models.Customer>)
+                    {
+                        <option value="@customer.CustomerId" selected="@(customer.CustomerId == Model.CustomerId)">
+                            @customer.CustomerName
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="CustomerId" class="text-danger"></span>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="DeliveryAddressId" class="form-label">Teslimat Adresi</label>
+                <select asp-for="DeliveryAddressId" class="form-select" id="deliveryAddressSelect">
+                    <option value="">Adres yükleniyor...</option>
+                </select>
+                <span asp-validation-for="DeliveryAddressId" class="text-danger"></span>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="mb-3">
+                <label asp-for="InvoiceAddressId" class="form-label">Fatura Adresi</label>
+                <select asp-for="InvoiceAddressId" class="form-select" id="invoiceAddressSelect">
+                    <option value="">Adres yükleniyor...</option>
+                </select>
+                <span asp-validation-for="InvoiceAddressId" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-12">
+            <div class="mb-3">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsActive" class="form-check-label">Aktif</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-secondary">İptal</a>
+        <a asp-action="Index" class="btn btn-outline-secondary">Listeye Dön</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Müşteri adreslerini yükle (circular reference'ı önlemek için sadece gerekli verileri al)
+        const customersData = [
+            @foreach (var customer in ViewBag.Customers as IEnumerable<OrderManagementSystem.Models.Customer>)
+            {
+                <text>{
+                    customerId: @customer.CustomerId,
+                    customerName: '@customer.CustomerName',
+                    addresses: [
+                        @foreach (var address in customer.Addresses)
+                        {
+                            <text>{
+                                addressId: @address.AddressId,
+                                city: '@address.City',
+                                town: '@address.Town',
+                                address: '@address.Address',
+                                postalCode: '@address.PostalCode',
+                                addressType: '@address.AddressType'
+                            },</text>
+                        }
+                    ]
+                },</text>
+            }
+        ];
+        const currentDeliveryAddressId = @Model.DeliveryAddressId;
+        const currentInvoiceAddressId = @Model.InvoiceAddressId;
+        
+        function loadAddresses(customerId) {
+            const customer = customersData.find(c => c.customerId == customerId);
+            if (customer && customer.addresses) {
+                // Teslimat adresleri
+                $('#deliveryAddressSelect').empty().append('<option value="">Teslimat Adresi Seçin</option>');
+                customer.addresses.filter(a => a.addressType === 'Delivery').forEach(addr => {
+                    const selected = addr.addressId == currentDeliveryAddressId ? 'selected' : '';
+                    $('#deliveryAddressSelect').append(
+                        `<option value="${addr.addressId}" ${selected}>${addr.city} / ${addr.town} - ${addr.address}</option>`
+                    );
+                });
+                
+                // Fatura adresleri
+                $('#invoiceAddressSelect').empty().append('<option value="">Fatura Adresi Seçin</option>');
+                customer.addresses.filter(a => a.addressType === 'Invoice').forEach(addr => {
+                    const selected = addr.addressId == currentInvoiceAddressId ? 'selected' : '';
+                    $('#invoiceAddressSelect').append(
+                        `<option value="${addr.addressId}" ${selected}>${addr.city} / ${addr.town} - ${addr.address}</option>`
+                    );
+                });
+            }
+        }
+        
+        // Sayfa yüklendiğinde mevcut müşterinin adreslerini yükle
+        $(document).ready(function() {
+            const customerId = $('#customerSelect').val();
+            if (customerId) {
+                loadAddresses(customerId);
+            }
+        });
+        
+        // Müşteri değiştiğinde adresleri yeniden yükle
+        $('#customerSelect').change(function() {
+            const customerId = $(this).val();
+            if (customerId) {
+                loadAddresses(customerId);
+            } else {
+                $('#deliveryAddressSelect').empty().append('<option value="">Önce müşteri seçin</option>');
+                $('#invoiceAddressSelect').empty().append('<option value="">Önce müşteri seçin</option>');
+            }
+        });
+    </script>
+}

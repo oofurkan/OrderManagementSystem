@@ -1,0 +1,74 @@
+@model OrderManagementSystem.Models.CustomerAddress
+
+@{
+    ViewData["Title"] = "Adres Düzenle";
+}
+
+<h2>Adres Düzenle - @Model.Customer.CustomerName</h2>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="AddressId" />
+    <input type="hidden" asp-for="CustomerId" />
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label asp-for="AddressType" class="form-label">Adres Tipi</label>
+                <select asp-for="AddressType" class="form-select">
+                    <option value="">Seçiniz</option>
+                    <option value="Invoice">Fatura Adresi</option>
+                    <option value="Delivery">Teslimat Adresi</option>
+                </select>
+                <span asp-validation-for="AddressType" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Country" class="form-label">Ülke</label>
+                <input asp-for="Country" class="form-control" />
+                <span asp-validation-for="Country" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="City" class="form-label">Şehir</label>
+                <input asp-for="City" class="form-control" />
+                <span asp-validation-for="City" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Town" class="form-label">İlçe</label>
+                <input asp-for="Town" class="form-control" />
+                <span asp-validation-for="Town" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label">Adres Detayı</label>
+                <textarea asp-for="Address" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Address" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="PostalCode" class="form-label">Posta Kodu</label>
+                <input asp-for="PostalCode" class="form-control" />
+                <span asp-validation-for="PostalCode" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox" />
+                    <label asp-for="IsActive" class="form-check-label">Aktif</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-controller="Customer" asp-action="Details" asp-route-id="@Model.CustomerId" class="btn btn-secondary">İptal</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

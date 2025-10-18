@@ -1,0 +1,105 @@
+@model IEnumerable<OrderManagementSystem.Models.Order>
+
+@{
+    ViewData["Title"] = "Müşteriye Göre Siparişler";
+    var customerName = ViewBag.CustomerName as string;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>@customerName - Siparişler</h2>
+    <a asp-action="Index" class="btn btn-secondary">Raporlara Dön</a>
+</div>
+
+<div class="alert alert-info">
+    <div class="row">
+        <div class="col-md-4">
+            <h6>Müşteri Adı</h6>
+            <p class="mb-0"><strong>@customerName</strong></p>
+        </div>
+        <div class="col-md-4">
+            <h6>Toplam Sipariş</h6>
+            <p class="mb-0"><strong>@ViewBag.TotalOrders</strong></p>
+        </div>
+        <div class="col-md-4">
+            <h6>Toplam Ciro</h6>
+            <p class="mb-0"><strong>@(((decimal)ViewBag.TotalRevenue).ToString("C"))</strong></p>
+        </div>
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Sipariş No</th>
+                            <th>Sipariş Tarihi</th>
+                            <th>Teslimat Şehri</th>
+                            <th>Fatura Şehri</th>
+                            <th>Kalem Sayısı</th>
+                            <th>Toplam Tutar</th>
+                            <th>İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td>@order.OrderNo</td>
+                                <td>@order.OrderDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@order.DeliveryAddress?.City</td>
+                                <td>@order.InvoiceAddress?.City</td>
+                                <td><span class="badge bg-secondary">@order.OrderDetails.Count(od => od.IsActive)</span></td>
+                                <td><strong>@order.TotalPrice.ToString("C")</strong></td>
+                                <td>
+                                    <a asp-controller="Order" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-sm btn-info">Detay</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <h4>Sipariş Detayları</h4>
+        <div class="row">
+            @foreach (var order in Model)
+            {
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>@order.OrderNo</strong> - @order.OrderDate.ToString("dd.MM.yyyy")
+                        </div>
+                        <div class="card-body">
+                            <ul class="list-group list-group-flush">
+                                @foreach (var detail in order.OrderDetails.Where(od => od.IsActive))
+                                {
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>@detail.Stock.StockName</span>
+                                        <span>
+                                            <span class="badge bg-primary">@detail.Amount adet</span>
+                                            <strong class="ms-2">@detail.Total.ToString("C")</strong>
+                                        </span>
+                                    </li>
+                                }
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+}
+else
+{
+    <div class="alert alert-warning">
+        <h5>Sonuç Bulunamadı</h5>
+        <p>"@customerName" adlı müşteriye ait sipariş bulunmamaktadır.</p>
+        <p class="mb-0">Lütfen farklı bir müşteri adı ile arama yapın.</p>
+    </div>
+}

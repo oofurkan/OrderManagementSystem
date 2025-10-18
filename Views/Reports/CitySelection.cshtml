@@ -1,0 +1,28 @@
+@{
+    ViewData["Title"] = "Şehir Seçimi";
+    var cities = ViewBag.Cities as IEnumerable<string>;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Şehir Seçimi</h2>
+    <a asp-action="Index" class="btn btn-secondary">Raporlara Dön</a>
+</div>
+
+<div class="alert alert-info">
+    <h5>Tüm Şehirler</h5>
+    <p class="mb-0">Sistemde kayıtlı tüm şehirler aşağıda listelenmektedir. Detayları görmek için bir şehir seçin.</p>
+</div>
+
+<div class="row">
+    @foreach (var city in cities)
+    {
+        <div class="col-md-3 mb-3">
+            <div class="card">
+                <div class="card-body text-center">
+                    <h5 class="card-title">@city</h5>
+                    <a asp-action="OrdersByCity" asp-route-city="@city" class="btn btn-primary">Siparişleri Görüntüle</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

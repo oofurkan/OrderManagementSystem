@@ -1,0 +1,137 @@
+@{
+    ViewData["Title"] = "Genel İstatistikler";
+    var stats = ViewBag.Stats;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Genel İstatistikler</h2>
+    <a asp-action="Index" class="btn btn-secondary">Raporlara Dön</a>
+</div>
+
+<!-- Genel Bilgiler -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card text-white bg-primary text-center">
+            <div class="card-body">
+                <h3>@stats.TotalCustomers</h3>
+                <p class="mb-0">Müşteri</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-success text-center">
+            <div class="card-body">
+                <h3>@stats.TotalOrders</h3>
+                <p class="mb-0">Sipariş</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info text-center">
+            <div class="card-body">
+                <h3>@stats.TotalProducts</h3>
+                <p class="mb-0">Ürün</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-white bg-warning text-dark text-center">
+            <div class="card-body">
+                <h3>@stats.TotalAddresses</h3>
+                <p class="mb-0">Adres</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-danger text-center">
+            <div class="card-body">
+                <h4>@(((decimal)stats.TotalRevenue).ToString("C"))</h4>
+                <p class="mb-0">Toplam Ciro</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- En Çok Satan Ürünler -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">En Çok Satan Ürünler (Top 10)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Ürün</th>
+                                <th>Satış Sayısı</th>
+                                <th>Toplam Adet</th>
+                                <th>Ciro</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int rank = 1;
+                            }
+                            @foreach (var item in stats.TopProducts)
+                            {
+                                <tr>
+                                    <td><strong>@rank</strong></td>
+                                    <td>@item.Stock.StockName</td>
+                                    <td><span class="badge bg-primary">@((int)item.OrderCount)</span></td>
+                                    <td><span class="badge bg-info">@((int)item.TotalQuantity)</span></td>
+                                    <td><strong>@(((decimal)item.TotalRevenue).ToString("C"))</strong></td>
+                                </tr>
+                                rank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- En İyi Müşteriler -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">En İyi Müşteriler (Top 10)</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Müşteri</th>
+                                <th>Sipariş</th>
+                                <th>Toplam Harcama</th>
+                                <th>İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int customerRank = 1;
+                            }
+                            @foreach (var item in stats.TopCustomers)
+                            {
+                                <tr>
+                                    <td><strong>@customerRank</strong></td>
+                                    <td>@item.Customer.CustomerName</td>
+                                    <td><span class="badge bg-success">@((int)item.OrderCount)</span></td>
+                                    <td><strong>@(((decimal)item.TotalSpent).ToString("C"))</strong></td>
+                                    <td>
+                                        <a asp-controller="Customer" asp-action="Details" asp-route-id="@item.Customer.CustomerId" class="btn btn-sm btn-info">Detay</a>
+                                    </td>
+                                </tr>
+                                customerRank++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

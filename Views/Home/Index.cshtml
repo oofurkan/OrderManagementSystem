@@ -1,0 +1,92 @@
+﻿@using OrderManagementSystem.Services
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    bool isLoggedIn = AuthenticationService.IsLoggedIn(Context);
+    string? currentUser = AuthenticationService.GetCurrentUser(Context);
+}
+
+<div class="text-center">
+    <h1 class="display-4">Sipariş Yönetim Sistemi</h1>
+    <p class="lead">Müşteri ve sipariş yönetimi için geliştirilmiş modern web uygulaması</p>
+    
+    @if (isLoggedIn)
+    {
+        <div class="alert alert-success" role="alert">
+            <h4>Hoş geldiniz, @currentUser!</h4>
+            <p>Sisteme başarıyla giriş yaptınız.</p>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">📦 Siparişler</h5>
+                        <p class="card-text">Siparişleri görüntüle ve yönet</p>
+                        <a asp-controller="Order" asp-action="Index" class="btn btn-success">Siparişler</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">👥 Müşteriler</h5>
+                        <p class="card-text">Müşteri bilgilerini yönet</p>
+                        <a asp-controller="Customer" asp-action="Index" class="btn btn-info">Müşteriler</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">🏷️ Ürünler</h5>
+                        <p class="card-text">Ürün stokunu yönet</p>
+                        <a asp-controller="Stock" asp-action="Index" class="btn btn-primary">Ürünler</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">📊 Raporlar</h5>
+                        <p class="card-text">Detaylı raporlar ve analizler</p>
+                        <a asp-controller="Reports" asp-action="Index" class="btn btn-warning">Raporlar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-12 text-center">
+                <a asp-action="Logout" class="btn btn-danger btn-lg">Çıkış Yap</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">
+            <h4>Sisteme giriş yapmanız gerekiyor</h4>
+            <p>Siparişleri ve müşterileri görüntülemek için lütfen giriş yapın.</p>
+        </div>
+        
+        <div class="row mt-4">
+            <div class="col-md-6 mx-auto">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Giriş Yap</h5>
+                        <p class="card-text">Sisteme giriş yapmak için tıklayın</p>
+                        <a asp-action="Login" class="btn btn-primary btn-lg">Giriş Yap</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-4">
+            <div class="alert alert-info">
+                <h6>Demo Giriş Bilgileri:</h6>
+                <p class="mb-0">
+                    <strong>Kullanıcı Adı:</strong> admin<br>
+                    <strong>Şifre:</strong> 123456
+                </p>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,51 @@
+@model OrderManagementSystem.Models.Order
+
+@{
+    ViewData["Title"] = "Sipariş Sil";
+}
+
+<div class="alert alert-warning" role="alert">
+    <h4 class="alert-heading">Dikkat!</h4>
+    <p>Bu siparişi silmek üzeresiniz. Bu işlem siparişi pasif duruma getirecektir.</p>
+</div>
+
+<div class="card">
+    <div class="card-header bg-danger text-white">
+        <h3>Sipariş Sil - Onay</h3>
+    </div>
+    <div class="card-body">
+        <dl class="row">
+            <dt class="col-sm-3">Sipariş No:</dt>
+            <dd class="col-sm-9">@Model.OrderNo</dd>
+            
+            <dt class="col-sm-3">Müşteri:</dt>
+            <dd class="col-sm-9">@Model.Customer.CustomerName</dd>
+            
+            <dt class="col-sm-3">Sipariş Tarihi:</dt>
+            <dd class="col-sm-9">@Model.OrderDate.ToString("dd.MM.yyyy HH:mm")</dd>
+            
+            <dt class="col-sm-3">Toplam Tutar:</dt>
+            <dd class="col-sm-9"><strong>@Model.TotalPrice.ToString("C")</strong></dd>
+            
+            <dt class="col-sm-3">Durum:</dt>
+            <dd class="col-sm-9">
+                @if (Model.IsActive)
+                {
+                    <span class="badge bg-success">Aktif</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger">Pasif</span>
+                }
+            </dd>
+        </dl>
+
+        <form asp-action="Delete" method="post" class="mt-4">
+            <input type="hidden" asp-for="OrderId" />
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-trash"></i> Evet, Sil
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
