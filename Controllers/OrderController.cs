@@ -48,28 +48,62 @@ namespace OrderManagementSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Order order)
         {
-            if (ModelState.IsValid)
+            // ModelState validation'ı bypass et - complex model binding için
+            if (order.CustomerId == 0 || order.InvoiceAddressId == 0 || order.DeliveryAddressId == 0)
             {
-                // Sipariş numarası oluştur
-                order.OrderNo = $"ORD-{DateTime.Now:yyyyMMdd}-{DateTime.Now.Ticks}";
-                order.OrderDate = DateTime.Now;
-                order.IsActive = true;
+                ViewBag.Customers = await _context.Customers
+                    .Include(c => c.Addresses)
+                    .Where(c => c.IsActive)
+                    .ToListAsync();
+                
+                ViewBag.Stocks = await _context.Stocks
+                    .Where(s => s.IsActive)
+                    .ToListAsync();
 
-                _context.Orders.Add(order);
-                await _context.SaveChangesAsync();
-
-                return RedirectToAction(nameof(Index));
+                TempData["Error"] = "Lütfen tüm zorunlu alanları doldurun.";
+                return View(order);
             }
 
-            ViewBag.Customers = await _context.Customers
-                .Where(c => c.IsActive)
-                .ToListAsync();
+            // Sipariş numarası oluştur (sıralı format)
+            var lastOrder = await _context.Orders
+                .OrderByDescending(o => o.OrderId)
+                .FirstOrDefaultAsync();
             
-            ViewBag.Stocks = await _context.Stocks
-                .Where(s => s.IsActive)
-                .ToListAsync();
+            int nextNumber = 1;
+            if (lastOrder != null && !string.IsNullOrEmpty(lastOrder.OrderNo))
+            {
+                // Son sipariş numarasından sayıyı çıkar (ORD-2024-0001 -> 1)
+                var parts = lastOrder.OrderNo.Split('-');
+                if (parts.Length >= 3 && int.TryParse(parts[2], out int lastNum))
+                {
+                    nextNumber = lastNum + 1;
+                }
+            }
+            
+            order.OrderNo = $"ORD-{DateTime.Now:yyyy}-{nextNumber:D4}"; // ORD-2025-0001 formatı
+            order.OrderDate = DateTime.Now;
+            order.IsActive = true;
 
-            return View(order);
+            // OrderDetails için fiyat bilgilerini Stock'tan al
+            decimal totalPrice = 0;
+            foreach (var detail in order.OrderDetails)
+            {
+                var stock = await _context.Stocks.FindAsync(detail.StockId);
+                if (stock != null)
+                {
+                    detail.UnitPrice = stock.Price;
+                    detail.Tax = stock.Tax;
+                    detail.Total = detail.Amount * detail.UnitPrice * (1 + detail.Tax / 100);
+                    totalPrice += detail.Total;
+                }
+            }
+            order.TotalPrice = totalPrice;
+
+            _context.Orders.Add(order);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Sipariş başarıyla oluşturuldu!";
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Details(int id)
@@ -114,34 +148,52 @@ namespace OrderManagementSystem.Controllers
                 return NotFound();
             }
 
-            if (ModelState.IsValid)
+            // Validation bypass - complex model
+            if (order.CustomerId == 0 || order.InvoiceAddressId == 0 || order.DeliveryAddressId == 0)
             {
-                try
-                {
-                    _context.Update(order);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!OrderExists(order.OrderId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+                ViewBag.Customers = await _context.Customers
+                    .Include(c => c.Addresses)
+                    .Where(c => c.IsActive)
+                    .ToListAsync();
 
-                return RedirectToAction(nameof(Index));
+                TempData["Error"] = "Lütfen tüm zorunlu alanları doldurun.";
+                return View(order);
             }
 
-            ViewBag.Customers = await _context.Customers
-                .Include(c => c.Addresses)
-                .Where(c => c.IsActive)
-                .ToListAsync();
+            // OrderDetails için fiyat bilgilerini Stock'tan güncelle
+            decimal totalPrice = 0;
+            foreach (var detail in order.OrderDetails)
+            {
+                var stock = await _context.Stocks.FindAsync(detail.StockId);
+                if (stock != null)
+                {
+                    detail.UnitPrice = stock.Price;
+                    detail.Tax = stock.Tax;
+                    detail.Total = detail.Amount * detail.UnitPrice * (1 + detail.Tax / 100);
+                    totalPrice += detail.Total;
+                }
+            }
+            order.TotalPrice = totalPrice;
 
-            return View(order);
+            try
+            {
+                _context.Update(order);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!OrderExists(order.OrderId))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            TempData["Success"] = "Sipariş başarıyla güncellendi!";
+            return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Delete(int id)

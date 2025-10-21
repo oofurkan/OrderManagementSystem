@@ -16,37 +16,56 @@ namespace OrderManagementSystem.Controllers
             _context = context;
         }
 
-        // GET: CustomerAddress/Create/5 (customerId)
-        public async Task<IActionResult> Create(int customerId)
+        // GET: CustomerAddress/Create?customerId=5
+        [HttpGet]
+        public async Task<IActionResult> Create(int? customerId)
         {
-            var customer = await _context.Customers.FindAsync(customerId);
+            if (!customerId.HasValue || customerId.Value == 0)
+            {
+                return BadRequest("customerId parametresi gereklidir.");
+            }
+
+            var customer = await _context.Customers.FindAsync(customerId.Value);
             if (customer == null)
             {
-                return NotFound();
+                return NotFound($"Müşteri bulunamadı.");
             }
 
             ViewBag.Customer = customer;
-            var address = new CustomerAddress { CustomerId = customerId };
+            var address = new CustomerAddress { CustomerId = customerId.Value };
             return View(address);
         }
 
+        // POST: CustomerAddress/SaveAddress  
         [HttpPost]
-        public async Task<IActionResult> Create(CustomerAddress address)
+        public async Task<IActionResult> SaveAddress(CustomerAddress model)
         {
-            if (ModelState.IsValid)
+            if (string.IsNullOrWhiteSpace(model.AddressType) || 
+                string.IsNullOrWhiteSpace(model.Country) || 
+                string.IsNullOrWhiteSpace(model.City) || 
+                string.IsNullOrWhiteSpace(model.Town) || 
+                string.IsNullOrWhiteSpace(model.Address))
             {
-                address.IsActive = true;
-                _context.CustomerAddresses.Add(address);
-                await _context.SaveChangesAsync();
-
-                return RedirectToAction("Details", "Customer", new { id = address.CustomerId });
+                // Reload customer data when validation fails
+                var customerFail = await _context.Customers.FindAsync(model.CustomerId);
+                if (customerFail != null)
+                {
+                    ViewBag.Customer = customerFail;
+                }
+                TempData["Error"] = "Lütfen tüm zorunlu alanları doldurun.";
+                return View("Create", model);
             }
 
-            ViewBag.Customer = await _context.Customers.FindAsync(address.CustomerId);
-            return View(address);
+            model.IsActive = true;
+            _context.CustomerAddresses.Add(model);
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Adres başarıyla eklendi!";
+            return RedirectToAction("Details", "Customer", new { id = model.CustomerId });
         }
 
         // GET: CustomerAddress/Edit/5
+        [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
             var address = await _context.CustomerAddresses
@@ -61,8 +80,9 @@ namespace OrderManagementSystem.Controllers
             return View(address);
         }
 
+        // POST: CustomerAddress/SaveEdit
         [HttpPost]
-        public async Task<IActionResult> Edit(int id, CustomerAddress address)
+        public async Task<IActionResult> SaveEdit(int id, CustomerAddress address)
         {
             if (id != address.AddressId)
             {
@@ -91,11 +111,19 @@ namespace OrderManagementSystem.Controllers
                 return RedirectToAction("Details", "Customer", new { id = address.CustomerId });
             }
 
-            address.Customer = await _context.Customers.FindAsync(address.CustomerId);
-            return View(address);
+            // Reload customer data when validation fails
+            var customer = await _context.Customers.FindAsync(address.CustomerId);
+            if (customer == null)
+            {
+                return NotFound();
+            }
+            
+            address.Customer = customer;
+            return View("Edit", address);
         }
 
         // GET: CustomerAddress/Delete/5
+        [HttpGet]
         public async Task<IActionResult> Delete(int id)
         {
             var address = await _context.CustomerAddresses
@@ -110,15 +138,18 @@ namespace OrderManagementSystem.Controllers
             return View(address);
         }
 
+        // POST: CustomerAddress/Delete/5
         [HttpPost, ActionName("Delete")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var address = await _context.CustomerAddresses.FindAsync(id);
-            if (address != null)
+            if (address == null)
             {
-                address.IsActive = false;
-                await _context.SaveChangesAsync();
+                return NotFound();
             }
+
+            address.IsActive = false;
+            await _context.SaveChangesAsync();
 
             return RedirectToAction("Details", "Customer", new { id = address.CustomerId });
         }
